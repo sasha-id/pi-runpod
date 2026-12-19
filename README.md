@@ -28,7 +28,8 @@ pi install npm:@sashaid/pi-runpod
 | `/pod renew [minutes]` | `pi-runpod renew [minutes]` | move the stop time to that many minutes from now (default: the lease; 1 to 720) |
 
 In pi, `/pod start` runs in the background with a seconds counter in the footer. The footer shows the
-pod's state and the minutes left (`pod: RUNNING, 47 min left`, then `lease ran out`). While the pod's
+pod's state and the minutes left (`pod: RUNNING, 47 min left`, then `lease ran out`), and nothing
+when no pod runs. While the pod's
 model is selected, the extension renews the lease every 10 minutes if pi sent the model at least one
 request since the last renewal (a successful `/pod renew` or `/pod start` counts), so a pod in use keeps
 going and an idle one runs out its lease. It never starts or stops a pod by itself; when the model is

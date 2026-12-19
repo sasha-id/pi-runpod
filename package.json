@@ -1,6 +1,6 @@
 {
   "name": "@sashaid/pi-runpod",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "pi extension and CLI for an on-demand Runpod GPU pod serving a GGUF model with llama.cpp: /pod start|stop|status|renew, lease renewal while the model is in use, and the pod's state in the footer.",
   "type": "module",
   "bin": {

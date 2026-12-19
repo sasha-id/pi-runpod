@@ -12,9 +12,13 @@ export function parseStatus(stdout: string): StatusLine {
   return JSON.parse(stdout) as StatusLine;
 }
 
-// footer — the status line for s at time now; the minutes left count down to the stop time.
-export function footer(s: StatusLine, now: number): string {
-  if (!s.status) return "pod: none";
+// A pod in one of these states, or none, costs nothing and takes no footer space.
+const IDLE = new Set(["EXITED", "TERMINATED"]);
+
+// footer — the status line for s at time now, or undefined when no pod runs; the minutes left count
+// down to the stop time.
+export function footer(s: StatusLine, now: number): string | undefined {
+  if (!s.status || IDLE.has(s.status)) return undefined;
   let text = `pod: ${s.status}`;
   if (s.status === "RUNNING" && !s.healthy) text += ", not answering";
   if (s.stopAt) {
@@ -92,7 +96,7 @@ export function createExtension(exec: Exec = (args) => run(args)) {
     const notify = (ctx: ExtensionContext, text: string, type: "info" | "warning" | "error") => {
       if (!disposed) ctx.ui.notify(text, type);
     };
-    const show = (ctx: ExtensionContext, text: string) => {
+    const show = (ctx: ExtensionContext, text: string | undefined) => {
       if (!disposed) ctx.ui.setStatus("pod", text);
     };
     const detach = (ctx: ExtensionContext, work: Promise<unknown>) => {

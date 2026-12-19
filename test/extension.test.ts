@@ -23,10 +23,11 @@ test("status line: running but the model server does not answer yet", () => {
   assert.equal(s.healthy, false);
 });
 
-test("status line: stopped by the lease, no stop time, no pod", () => {
-  assert.equal(line('{"status":"EXITED","stopAt":"2026-12-10T00:30:00Z","healthy":false}'), "pod: EXITED, lease ran out");
+test("status line: hidden without a running pod; no stop time", () => {
+  assert.equal(line('{"status":"EXITED","stopAt":"2026-12-10T00:30:00Z","healthy":false}'), undefined);
+  assert.equal(line('{"status":"TERMINATED","stopAt":null,"healthy":false}'), undefined);
+  assert.equal(line("{}"), undefined);
   assert.equal(line('{"status":"RUNNING","stopAt":null,"healthy":true}'), "pod: RUNNING");
-  assert.equal(line("{}"), "pod: none");
 });
 
 test("status line: minutes left age with the clock and the lease runs out at the stop time", () => {
@@ -108,7 +109,7 @@ function harness(provider = "runpod") {
   const shown: string[] = [];
   const h = {
     stale: false, staleAccess: 0, unhandled: 0, refreshes: 0, live, calls, shown,
-    file: OLD_URL, switched: [] as string[],
+    file: OLD_URL, switched: [] as string[], footer: undefined as string | undefined,
     ctx: {
       model: { provider, id: MODEL_ID, baseUrl: OLD_URL } as any,
       modelRegistry: {
@@ -118,7 +119,7 @@ function harness(provider = "runpod") {
       },
       get ui() {
         if (h.stale) { h.staleAccess++; throw new Error("stale ctx"); }
-        return { notify: (m: string) => shown.push(`notify ${m}`), setStatus: (_k: string, t: string) => shown.push(t) };
+        return { notify: (m: string) => shown.push(`notify ${m}`), setStatus: (_k: string, t: string | undefined) => { h.footer = t; shown.push(t as string); } };
       },
     },
     emit: (name: string, event: any = {}) => handlers[name](event, h.ctx),
@@ -320,5 +321,24 @@ test("another model selected: no status check, no renewals", async () => {
     h.fire(RENEW_EVERY_MS);
     assert.deepEqual(h.calls.map((c) => c.args), []);
     assert.equal(h.live.size, 0);
+  } finally { h.restore(); }
+});
+
+test("the footer entry is cleared when there is no pod, and after a stop", async () => {
+  const h = harness();
+  try {
+    h.emit("session_start");
+    await h.settle("status --json", { stdout: "{}" });
+    assert.equal(h.footer, undefined, "showed a footer entry without a pod");
+    const done = h.pod("status");
+    await h.settle("status", { stdout: "model server: up" });
+    await h.settle("status --json", RUNNING("2026-12-10T01:30:00Z"));
+    await done;
+    assert.equal(h.footer, "pod: RUNNING, 30 min left");
+    const stopping = h.pod("stop");
+    await h.settle("stop", { stdout: "terminated pod1" });
+    await h.settle("status --json", { stdout: "{}" });
+    await stopping;
+    assert.equal(h.footer, undefined, "the footer kept the stopped pod");
   } finally { h.restore(); }
 });
