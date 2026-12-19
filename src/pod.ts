@@ -39,7 +39,7 @@ export function minutes(value: string, what = "minutes"): number {
   throw new PodError(`${what} must be a whole number from 1 to 720, not '${value}'`);
 }
 
-// loadConfig — everything from the environment, so a nyx profile's `env` and `secrets` configure it.
+// loadConfig — everything from the environment.
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const get = (k: string) => (env[k] === undefined || env[k] === "" ? undefined : env[k]);
   const ctx = Number(get("RUNPOD_LLM_CTX") ?? "131072");
