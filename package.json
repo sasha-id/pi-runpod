@@ -1,0 +1,63 @@
+{
+  "name": "@sashaid/pi-runpod",
+  "version": "0.1.0",
+  "description": "pi extension and CLI for an on-demand Runpod GPU pod serving a GGUF model with llama.cpp: /pod start|stop|status|renew, lease renewal while the model is in use, and the pod's state in the footer.",
+  "type": "module",
+  "bin": {
+    "pi-runpod": "dist/cli.js"
+  },
+  "exports": {
+    ".": "./dist/pod.js",
+    "./package.json": "./package.json"
+  },
+  "pi": {
+    "extensions": [
+      "./dist/extension.js"
+    ]
+  },
+  "files": [
+    "dist",
+    "assets",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "author": "Alexander Yusupov",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sasha-id/pi-runpod.git"
+  },
+  "homepage": "https://github.com/sasha-id/pi-runpod#readme",
+  "bugs": {
+    "url": "https://github.com/sasha-id/pi-runpod/issues"
+  },
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "runpod",
+    "llama.cpp",
+    "gguf",
+    "gpu"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "^1.10.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.8"
+  }
+}
