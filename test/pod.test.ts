@@ -233,7 +233,7 @@ test("with LiteLLM the address and server key go to the named credential, and mo
   assert.equal(patch.method, "PATCH");
   assert.equal(patch.url, "https://litellm.example/credentials/runpod-llm");
   assert.equal(patch.headers.Authorization, "Bearer LLMADMIN");
-  assert.deepEqual(patch.body, { credential_values: { api_base: "https://pod1-8080.proxy.runpod.net/v1", api_key: "LLAMAKEY" } });
+  assert.deepEqual(patch.body, { credential_values: { api_base: "https://pod1-8080.proxy.runpod.net/v1", api_key: "LLAMAKEY" }, credential_info: {} });
   assert.equal(baseUrl(), "https://oldpod-8080.proxy.runpod.net/v1");
 });
 

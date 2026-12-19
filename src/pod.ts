@@ -176,7 +176,7 @@ export class PodControl {
         r = await this.deps.fetch(`${sink.url}/credentials/${encodeURIComponent(sink.credential)}`, {
           method: "PATCH",
           headers: { Authorization: `Bearer ${sink.key}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ credential_values: values }),
+          body: JSON.stringify({ credential_values: values, credential_info: {} }), // LiteLLM answers 422 without credential_info
         });
       } catch (e) {
         throw new PodError(`could not point LiteLLM credential ${sink.credential} at the pod: ${(e as Error).message}`);
